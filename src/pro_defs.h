@@ -91,12 +91,12 @@ struct serctrl
 
 struct sercall
 	{
-	  int	(*get)();
-	  int	(*put)();
-	  void	(*ctrl_get)();
-	  void	(*ctrl_put)();
-	  void	(*reset)();
-	  void	(*exit)();
+	  int	(*get)(int dev);
+	  int	(*put)(int dev, int schar);
+	  void	(*ctrl_get)(int dev, struct serctrl *sctrl);
+	  void	(*ctrl_put)(int dev, struct serctrl *sctrl);
+	  void	(*reset)(int dev, int portnum);
+	  void	(*exit)(int dev);
 	};
 
 
@@ -638,7 +638,7 @@ GLOBAL void pro_serial_exit(int dev);
 /* pro_kb.c */
 
 GLOBAL struct sercall *pro_kb_orig;
-GLOBAL int pro_kb_get(void);
+GLOBAL int pro_kb_get(int dev);
 GLOBAL int pro_kb_rd(int pa);
 GLOBAL void pro_kb_wr(int data, int pa, int access);
 GLOBAL void pro_kb_filter(void);

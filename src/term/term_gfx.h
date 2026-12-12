@@ -29,28 +29,28 @@
 /* Graphics "driver" structure */
 struct pro_gfx_driver {
 	char *gfx_driver_name[128];
-	void (*gfx_driver_init) ();
+	void (*gfx_driver_init) (void);
 
-	int (*keyboard_get) ();
-	void (*keyboard_click_on) ();
-	void (*keyboard_click_off) ();
-	void (*keyboard_auto_on) ();
-	void (*keyboard_auto_off) ();
-	void (*keyboard_bell) ();
+	int (*keyboard_get) (void);
+	void (*keyboard_click_on) (void);
+	void (*keyboard_click_off) (void);
+	void (*keyboard_auto_on) (void);
+	void (*keyboard_auto_off) (void);
+	void (*keyboard_bell) (void);
 	void (*keyboard_bell_vol) (int vol);
 
-	void (*overlay_enable) ();
-	void (*overlay_disable) ();
+	void (*overlay_enable) (void);
+	void (*overlay_disable) (void);
 	void (*overlay_print) (int x, int y, int xnor, int font, char *text);
 
-	int (*screen_init) ();
-	void (*screen_close) ();
+	int (*screen_init) (void);
+	void (*screen_close) (void);
 	void (*screen_title) (char *title);
-	void (*screen_update) ();
-	void (*screen_reset) ();
-	void (*scroll) ();
+	void (*screen_update) (void);
+	void (*screen_reset) (void);
+	void (*scroll) (void);
 
-	void (*mapchange) ();
+	void (*mapchange) (void);
 	void (*colormap_write) (int index, int rgb);
 };
 typedef struct pro_gfx_driver pro_gfx_driver_t;

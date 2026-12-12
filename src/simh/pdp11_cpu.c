@@ -240,8 +240,8 @@ extern int sim_int_char;
 /* Function declarations */
 /* XXX added LOCAL, GLOBAL, and INLINE; define to nothing to compile old way */
 
-LOCAL int cpu_ex (int *vptr, int addr, UNIT *uptr, int sw);
-LOCAL int cpu_dep (int val, int addr, UNIT *uptr, int sw);
+LOCAL int cpu_ex (t_value *vptr, t_addr addr, UNIT *uptr, int sw);
+LOCAL int cpu_dep (t_value val, t_addr addr, UNIT *uptr, int sw);
 LOCAL int cpu_reset (DEVICE *dptr);
 LOCAL int cpu_svc (UNIT *uptr);
 LOCAL int cpu_set_size (UNIT *uptr, int value);
@@ -290,8 +290,8 @@ extern double sim_gtime(void);
 struct iolink {						/* I/O page linkage */
 	int	low;					/* low I/O addr */
 	int	high;					/* high I/O addr */
-	int	(*read)();				/* read routine */
-	int	(*write)();  };				/* write routine */
+	int	(*read)(int *data, int pa, int access);				/* read routine */
+	int	(*write)(int data, int pa, int access);  };				/* write routine */
 
 struct iolink iotable[] = {
 #ifdef PRO
@@ -338,7 +338,7 @@ int int_vec[32] = {					/* int req to vector */
 	VEC_TTI, VEC_TTO, VEC_PTR, VEC_PTP, VEC_LPT, 0, 0, 0,
 	0, 0, 0, 0, VEC_PIRQ, VEC_PIRQ, VEC_PIRQ, VEC_PIRQ  };
 
-int (*int_ack[32])() =  				/* int ack routines */
+int (*int_ack[32])(void) =  				/* int ack routines */
 #ifdef PRO
       { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -1421,7 +1421,7 @@ return cpu_svc (&cpu_unit);
 
 /* Memory examine */
 
-int cpu_ex (int *vptr, int addr, UNIT *uptr, int sw)
+int cpu_ex (t_value *vptr, t_addr addr, UNIT *uptr, int sw)
 {
 if (vptr == NULL) return SCPE_ARG;
 if (sw & SWMASK ('V')) {				/* -v */
@@ -1432,12 +1432,12 @@ if (addr < MEMSIZE) {
 	*vptr = M[addr >> 1] & 0177777;
 	return SCPE_OK;  }
 if (addr < IOPAGEBASE) return SCPE_NXM;
-return iopageR (vptr, addr, READC);
+return iopageR ((int *)vptr, addr, READC);
 }
 
 /* Memory deposit */
 
-int cpu_dep (int val, int addr, UNIT *uptr, int sw)
+int cpu_dep (t_value val, t_addr addr, UNIT *uptr, int sw)
 {
 if (sw & SWMASK ('V')) {				/* -v */
 	if (addr >= VASIZE) return SCPE_NXM;

@@ -126,12 +126,12 @@ struct device {
 	int		aincr;				/* addr increment */
 	int		dradix;				/* data radix */
 	int		dwidth;				/* data width */
-	t_stat		(*examine)();			/* examine routine */
-	t_stat		(*deposit)();			/* deposit routine */
-	t_stat		(*reset)();			/* reset routine */
-	t_stat		(*boot)();			/* boot routine */
-	t_stat		(*attach)();			/* attach routine */
-	t_stat		(*detach)();			/* detach routine */
+	t_stat		(*examine)(t_value *val, t_addr addr, struct unit *uptr, int32 sw);			/* examine routine */
+	t_stat		(*deposit)(t_value val, t_addr addr, struct unit *uptr, int32 sw);			/* deposit routine */
+	t_stat		(*reset)(struct device *dptr);			/* reset routine */
+	t_stat		(*boot)(int32 unitno);			/* boot routine */
+	t_stat		(*attach)(struct unit *uptr, char *cptr);			/* attach routine */
+	t_stat		(*detach)(struct unit *uptr);			/* detach routine */
 };
 
 /* Unit data structure
@@ -145,7 +145,7 @@ struct device {
 
 struct unit {
 	struct unit	*next;				/* next active */
-	t_stat		(*action)();			/* action routine */
+	t_stat		(*action)(struct unit *uptr);		/* action routine */
 	char		*filename;			/* open file name */
 	FILE		*fileref;			/* file reference */
 	void		*filebuf;			/* memory buffer */
@@ -197,7 +197,7 @@ struct reg {
 
 struct ctab {
 	char		*name;				/* name */
-	t_stat		(*action)();			/* action routine */
+	t_stat		(*action)(int32 flag, char *cptr);	/* action routine */
 	int		arg;				/* argument */
 };
 
@@ -208,7 +208,7 @@ struct mtab {
 	int32		match;				/* match */
 	char		*pstring;			/* print string */
 	char		*mstring;			/* match string */
-	t_stat		(*valid)();			/* validation routine */
+	t_stat		(*valid)(struct unit *uptr, int32 match);			/* validation routine */
 };
 
 /* The following macros define structure contents */
@@ -248,12 +248,12 @@ typedef struct mtab MTAB;
 #endif
 
 EXTERN t_stat sim_process_event (void);
-EXTERN t_stat sim_activate (UNIT *uptr, int32 interval);
-EXTERN t_stat sim_cancel (UNIT *uptr);
-EXTERN int32 sim_is_active (UNIT *uptr);
+EXTERN t_stat sim_activate (struct unit *uptr, int32 interval);
+EXTERN t_stat sim_cancel (struct unit *uptr);
+EXTERN int32 sim_is_active (struct unit *uptr);
 EXTERN double sim_gtime (void);
-EXTERN t_stat attach_unit (UNIT *uptr, char *cptr);
-EXTERN t_stat detach_unit (UNIT *uptr);
+EXTERN t_stat attach_unit (struct unit *uptr, char *cptr);
+EXTERN t_stat detach_unit (struct unit *uptr);
 EXTERN t_stat reset_all (int start_device);
 EXTERN size_t fxread (void *bptr, size_t size, size_t count, FILE *fptr);
 EXTERN size_t fxwrite (void *bptr, size_t size, size_t count, FILE *fptr);

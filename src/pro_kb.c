@@ -32,7 +32,7 @@ LOCAL struct sercall	pro_kb_new;
 
 /* Character I/O routines */
 
-int pro_kb_get ()
+int pro_kb_get (int dev)
 {
 int key;
 

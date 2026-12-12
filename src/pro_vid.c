@@ -32,8 +32,8 @@
 struct iolink {
 	int	low;
 	int	high;
-	int	(*read)();
-	int	(*write)(); };
+	int	(*read)(int *data, int pa, int access);
+	int	(*write)(int data, int pa, int access); };
 
 extern struct iolink iotable[]; /* from pdp11_cpu */
 

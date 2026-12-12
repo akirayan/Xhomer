@@ -319,9 +319,9 @@ t_stat show_cmd (int flag, char *cptr)
 int32 i;
 char gbuf[CBUFSIZE];
 DEVICE *dptr;
-t_stat show_config (int flag);
-t_stat show_queue (int flag);
-t_stat show_time (int flag);
+t_stat show_config (int flag, char *cptr);
+t_stat show_queue (int flag, char *cptr);
+t_stat show_time (int flag, char *cptr);
 t_stat show_device (DEVICE *dptr);
 static CTAB show_table[] = {
 	{ "CONFIGURATION", &show_config, 0 },
@@ -333,7 +333,7 @@ cptr = get_glyph (cptr, gbuf, 0);			/* get glyph */
 if (*cptr != 0) return SCPE_ARG;			/* now eol? */
 for (i = 0; show_table[i].name != NULL; i++) {		/* find command */
 	if (MATCH_CMD (gbuf, show_table[i].name) == 0)
-		return show_table[i].action (show_table[i].arg);  }
+		return show_table[i].action (show_table[i].arg, cptr);  }
 dptr = find_device (gbuf, NULL);			/* find device */
 if (dptr == NULL) return SCPE_ARG;
 return show_device (dptr);
@@ -373,7 +373,7 @@ for (j = 0; j < dptr -> numunits; j++) {
 return SCPE_OK;
 }
 
-t_stat show_config (int flag)
+t_stat show_config (int flag, char *cptr)
 {
 int32 i;
 DEVICE *dptr;
@@ -383,7 +383,7 @@ for (i = 0; (dptr = sim_devices[i]) != NULL; i++) show_device (dptr);
 return SCPE_OK;
 }
 
-t_stat show_queue (int flag)
+t_stat show_queue (int flag, char *cptr)
 {
 DEVICE *dptr;
 UNIT *uptr;
@@ -406,7 +406,7 @@ for (uptr = sim_clock_queue; uptr != NULL; uptr = uptr -> next) {
 return SCPE_OK;
 }
 
-t_stat show_time (int flag)
+t_stat show_time (int flag, char *cptr)
 {
 printf ("Time:	%-16.0f\n", sim_time);
 return SCPE_OK;
