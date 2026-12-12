@@ -122,7 +122,11 @@ endif
 
 ifeq ($(USE_CURSES),Y)
   CCDEFS += -DHAS_CURSES
-  CCLINK += -lncursesw -ltinfo
+  ifeq ($(shell uname -s),Darwin)
+    CCLINK += -lncurses
+  else
+    CCLINK += -lncursesw -ltinfo
+  endif
 endif
 ifeq ($(USE_SDL),Y)
   CCINCS += $(shell sdl2-config --cflags)
