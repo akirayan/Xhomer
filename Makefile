@@ -68,7 +68,7 @@ PRO_VERSION = `cat VERSION`
 # C-Compiler configuration
 
 # All the rest of the flags in this section assume gcc
-CC=gcc -Wall
+CC=gcc -Wall -std=gnu17
 # -Wchar-subscripts -W -Wshadow -Wconversion
 # -Wtraditional -Wstrict-prototypes
 
