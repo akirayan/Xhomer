@@ -27,6 +27,8 @@
 
 
 /* Default variables */
+pro_gfx_driver_t *pro_gfx_current_driver;
+
 int	pro_window_x = 0;				/* window x position */
 int	pro_window_y = 0;				/* window y position */
 
