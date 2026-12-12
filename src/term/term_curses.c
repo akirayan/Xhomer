@@ -458,6 +458,171 @@ void pro_curses_scroll ()
 
 #include "term_fonthash_curses.c"
 
+/* Glyphs of the RT-11/Venix console font, harvested from a Venix
+ * charset display.  The gperf table above covers the P/OS font;
+ * these cells either miss it or match the wrong character. */
+LOCAL const struct { unsigned char cell[20]; char ch; } extra_glyphs[] = {
+   { {0,0,16,1,8,2,4,4,2,8,42,10,2,8,2,8,0,0,0,0}, 'A' },
+   { {0,0,42,2,4,8,4,8,20,5,4,8,4,8,42,2,0,0,0,0}, 'B' },
+   { {0,0,20,5,2,8,2,0,2,0,2,0,2,8,20,5,0,0,0,0}, 'C' },
+   { {0,0,42,2,4,4,4,8,4,8,4,8,4,4,42,2,0,0,0,0}, 'D' },
+   { {0,0,42,10,2,0,2,0,42,2,2,0,2,0,42,10,0,0,0,0}, 'E' },
+   { {0,0,42,10,2,0,2,0,42,2,2,0,2,0,2,0,0,0,0,0}, 'F' },
+   { {0,0,20,5,2,8,2,0,34,10,2,8,2,8,20,5,0,0,0,0}, 'G' },
+   { {0,0,2,8,2,8,2,8,42,10,2,8,2,8,2,8,0,0,0,0}, 'H' },
+   { {0,0,40,2,32,0,32,0,32,0,32,0,32,0,40,2,0,0,0,0}, 'I' },
+   { {0,0,32,10,0,2,0,2,0,2,2,2,2,2,20,1,0,0,0,0}, 'J' },
+   { {0,0,2,8,2,2,34,0,10,0,34,0,2,2,2,8,0,0,0,0}, 'K' },
+   { {0,0,2,0,2,0,2,0,2,0,2,0,2,0,42,10,0,0,0,0}, 'L' },
+   { {0,0,2,8,10,10,18,9,34,8,2,8,2,8,2,8,0,0,0,0}, 'M' },
+   { {0,0,2,8,10,8,18,8,34,8,2,9,2,10,2,8,0,0,0,0}, 'N' },
+   { {0,0,20,5,2,8,2,8,2,8,2,8,2,8,20,5,0,0,0,0}, 'O' },
+   { {0,0,42,2,2,8,2,8,42,2,2,0,2,0,2,0,0,0,0,0}, 'P' },
+   { {0,0,20,5,2,8,2,8,2,8,34,8,2,2,20,9,0,0,0,0}, 'Q' },
+   { {0,0,42,2,2,8,2,8,42,2,2,2,2,4,2,8,0,0,0,0}, 'R' },
+   { {0,0,20,5,2,8,2,0,20,5,0,8,2,8,20,5,0,0,0,0}, 'S' },
+   { {0,0,42,10,32,0,32,0,32,0,32,0,32,0,32,0,0,0,0,0}, 'T' },
+   { {0,0,2,8,2,8,2,8,2,8,2,8,2,8,20,5,0,0,0,0}, 'U' },
+   { {0,0,2,8,2,8,2,8,4,4,8,2,16,1,32,0,0,0,0,0}, 'V' },
+   { {0,0,2,8,2,8,34,8,34,8,18,9,10,10,4,4,0,0,0,0}, 'W' },
+   { {0,0,4,4,8,2,16,1,32,0,16,1,8,2,4,4,0,0,0,0}, 'X' },
+   { {0,0,2,8,4,4,8,2,16,1,32,0,32,0,32,0,0,0,0,0}, 'Y' },
+   { {0,0,20,5,0,2,0,1,32,0,16,0,8,0,20,5,0,0,0,0}, 'Z' },
+   { {0,0,0,0,0,0,40,2,0,4,20,5,2,4,20,9,0,0,0,0}, 'a' },
+   { {0,0,2,0,2,0,42,2,2,4,2,4,2,4,42,2,0,0,0,0}, 'b' },
+   { {0,0,0,0,0,0,20,5,2,0,2,0,2,0,20,5,0,0,0,0}, 'c' },
+   { {0,0,0,4,0,4,20,5,2,4,2,4,2,4,20,5,0,0,0,0}, 'd' },
+   { {0,0,0,0,0,0,20,5,2,8,42,10,2,0,20,5,0,0,0,0}, 'e' },
+   { {0,0,32,2,16,0,16,0,42,2,16,0,16,0,16,0,0,0,0,0}, 'f' },
+   { {0,0,0,0,0,0,20,5,2,4,2,4,2,4,20,5,0,4,40,2}, 'g' },
+   { {0,0,2,0,2,0,42,2,2,4,2,4,2,4,2,4,0,0,0,0}, 'h' },
+   { {0,0,16,0,0,0,20,0,16,0,16,0,16,0,20,1,0,0,0,0}, 'i' },
+   { {0,0,0,1,0,0,16,1,0,1,0,1,0,1,0,1,42,0,0,0}, 'j' },
+   { {0,0,4,0,4,0,4,4,4,1,20,0,4,1,4,4,0,0,0,0}, 'k' },
+   { {0,0,20,0,16,0,16,0,16,0,16,0,16,0,20,1,0,0,0,0}, 'l' },
+   { {0,0,0,0,0,0,20,5,34,8,34,8,34,8,34,8,0,0,0,0}, 'm' },
+   { {0,0,0,0,0,0,42,2,2,4,2,4,2,4,2,4,0,0,0,0}, 'n' },
+   { {0,0,0,0,0,0,20,5,2,8,2,8,2,8,20,5,0,0,0,0}, 'o' },
+   { {0,0,0,0,0,0,42,2,2,4,2,4,2,4,42,2,2,0,2,0}, 'p' },
+   { {0,0,0,0,0,0,40,10,4,8,4,8,4,8,40,10,0,8,0,8}, 'q' },
+   { {0,0,0,0,0,0,18,5,10,0,2,0,2,0,2,0,0,0,0,0}, 'r' },
+   { {0,0,0,0,0,0,20,5,2,0,20,5,0,8,20,5,0,0,0,0}, 's' },
+   { {0,0,8,0,8,0,42,2,8,0,8,0,8,0,16,5,0,0,0,0}, 't' },
+   { {0,0,0,0,0,0,2,4,2,4,2,4,2,4,20,9,0,0,0,0}, 'u' },
+   { {0,0,0,0,0,0,2,8,4,4,8,2,16,1,32,0,0,0,0,0}, 'v' },
+   { {0,0,0,0,0,0,2,8,34,8,18,9,10,10,4,4,0,0,0,0}, 'w' },
+   { {0,0,0,0,0,0,2,2,4,1,16,0,4,1,2,2,0,0,0,0}, 'x' },
+   { {0,0,0,0,0,0,2,8,4,4,8,2,16,1,32,0,16,0,8,0}, 'y' },
+   { {0,0,0,0,0,0,42,2,0,1,16,0,4,0,42,2,0,0,0,0}, 'z' },
+   { {0,0,16,1,4,4,2,8,2,8,2,8,4,4,16,1,0,0,0,0}, '0' },
+   { {0,0,32,0,40,0,32,0,32,0,32,0,32,0,40,2,0,0,0,0}, '1' },
+   { {0,0,20,5,2,8,0,8,0,2,32,0,8,0,42,10,0,0,0,0}, '2' },
+   { {0,0,42,10,0,2,32,0,0,2,0,8,2,8,40,2,0,0,0,0}, '3' },
+   { {0,0,32,2,16,2,8,2,4,2,42,10,0,2,0,2,0,0,0,0}, '4' },
+   { {0,0,42,10,2,0,42,2,0,8,0,8,2,8,20,5,0,0,0,0}, '5' },
+   { {0,0,32,0,16,0,8,0,20,5,2,8,2,8,20,5,0,0,0,0}, '6' },
+   { {0,0,42,10,0,4,0,2,0,1,32,0,16,0,8,0,0,0,0,0}, '7' },
+   { {0,0,20,5,2,8,2,8,20,5,2,8,2,8,20,5,0,0,0,0}, '8' },
+   { {0,0,20,5,2,8,2,8,20,5,0,2,0,1,32,0,0,0,0,0}, '9' },
+};
+
+LOCAL int lookup_extra_glyph (uchar *fontcell)
+{
+   unsigned int n;
+   for (n = 0; n < sizeof(extra_glyphs)/sizeof(extra_glyphs[0]); n++)
+   {
+      int k, match = 1;
+      for (k = 0; k < 20; k++)
+         if (fontcell[k] - '0' != extra_glyphs[n].cell[k]) { match = 0; break; }
+      if (match) return extra_glyphs[n].ch;
+   }
+   return 0;
+}
+
+/* Extract one 12x10 character cell at pixel offset xshift from the
+ * left edge and yoff scanlines below the row top.  P/OS text starts
+ * 32 pixels in; RT-11 and Venix start at the left edge, with the
+ * glyphs sitting lower in the cell. */
+LOCAL void extract_cell (int rowbase, int x, int xshift, int yoff,
+                         uchar *fontcell)
+{
+   int i, b;
+   for (i = 0; i < PRO_FONT_SCANLINES; i++)
+   {
+      int row = (rowbase + (yoff + i) * (PRO_VID_SCRWIDTH/16))
+                & PRO_VID_VADDR_MASK;
+      int bits = 0;
+      for (b = 0; b < 12; b++)
+      {
+         int px = xshift + x*12 + b;
+         if (px >= 0 && px < PRO_VID_SCRWIDTH &&
+             (PRO_VRAM[0][row + px/16] >> (px % 16)) & 1)
+            bits |= 1 << b;
+      }
+      fontcell[i*2]   = '0' + (bits & 0x3F);
+      fontcell[i*2+1] = '0' + ((bits >> 6) & 0x3F);
+   }
+   fontcell[PRO_FONT_SCANLINES*2] = '\0';
+}
+
+LOCAL int decode_cell (uchar *fontcell, int *bold, int *reverse)
+{
+   int hashed = lookup_extra_glyph(fontcell);
+   *bold = 0; *reverse = 0;
+   if (hashed) return hashed;
+   hashed = hash(fontcell);
+   if (hashed > 511) { hashed -= 512; *reverse = 1; }
+   if (hashed > 255) { hashed -= 256; *bold = 1; }
+   switch (hashed)
+   {
+      case 0: return ' ';
+      case 30: return ACS_BLOCK;
+      case 128: return ACS_DIAMOND;
+      case 129: return ACS_CKBOARD;
+      case 134: return ACS_DEGREE;
+      case 135: return ACS_PLMINUS;
+      case 138: return ACS_LRCORNER;
+      case 139: return ACS_URCORNER;
+      case 140: return ACS_ULCORNER;
+      case 141: return ACS_LLCORNER;
+      case 142: return ACS_PLUS;
+      case 143: return ACS_S1;
+#ifdef ACS_S3
+      case 144: return ACS_S3;
+#endif
+      case 145: return ACS_HLINE;
+#ifdef ACS_S7
+      case 146: return ACS_S7;
+#endif
+      case 147: return ACS_S9;
+      case 148: return ACS_LTEE;
+      case 149: return ACS_RTEE;
+      case 150: return ACS_BTEE;
+      case 151: return ACS_TTEE;
+      case 152: return ACS_VLINE;
+#ifdef ACS_LEQUAL
+      case 153: return ACS_LEQUAL;
+#endif
+#ifdef ACS_GEQUAL
+      case 154: return ACS_GEQUAL;
+#endif
+#ifdef ACS_PI
+      case 155: return ACS_PI;
+#endif
+#ifdef ACS_NEQUAL
+      case 156: return ACS_NEQUAL;
+#endif
+#ifdef ACS_STERLING
+      case 157: return ACS_STERLING;
+#endif
+      case 158: return ACS_BULLET;
+      default:
+         if (hashed >= ' ' && hashed <= '~') return hashed;
+         return '#';
+   }
+}
+
+
 void pro_curses_screen_update ()
 {
    int x, y, i;
@@ -528,142 +693,57 @@ void pro_curses_screen_update ()
       vindex = (vindex + (PRO_VID_SCRWIDTH/16)) & PRO_VID_VADDR_MASK;
    }
 #else
-   for (y=0; y<PRO_VID_SCRHEIGHT/PRO_FONT_SCANLINES; y++)
    {
-      int vlist[PRO_FONT_SCANLINES];
-      int invalid = 0;
-
-      for (i=0; i<10; i++) /* 10 pixel rows in each font cell */
+      /* Pick the text alignment that decodes best.  P/OS starts
+       * 32 pixels in; RT-11/Venix at the left edge, glyphs lower. */
+      static const int aligns[][2] = { {32,0}, {0,0}, {0,1}, {0,2} };
+      int best = 0, bestscore = -1, a;
+      int base = vindex;
+      for (a = 0; a < 4; a++)
       {
-	 vlist[i] = vindex;
-	 if (!pro_vid_mvalid[cmem(vindex)])
-	 {
-	    pro_vid_mvalid[cmem(vindex)] = 1;
-	    invalid = 1; /* If any row has a change, redo this line of text */
-	 }
-	 vindex = (vindex + (PRO_VID_SCRWIDTH/16)) & PRO_VID_VADDR_MASK;
+         int score = 0, yy, xx;
+         for (yy = 0; yy < PRO_VID_SCRHEIGHT/PRO_FONT_SCANLINES; yy++)
+            for (xx = 0; xx < 80; xx++)
+            {
+               uchar fontcell[PRO_FONT_SCANLINES*2 + 1];
+               int bold, reverse, ch, k, any = 0;
+               extract_cell((base + yy*10*(PRO_VID_SCRWIDTH/16))
+                            & PRO_VID_VADDR_MASK,
+                            xx, aligns[a][0], aligns[a][1], fontcell);
+               for (k = 0; k < 20; k++)
+                  if (fontcell[k] != '0') any = 1;
+               if (!any) continue;
+               ch = decode_cell(fontcell, &bold, &reverse);
+               if (ch != '#') score++;
+            }
+         if (score > bestscore) { bestscore = score; best = a; }
       }
-
-      /* Update screen segment only if display cache is invalid */
-      /* %%% Check that PRO_VID_SCRWIDTH == PRO_VID_CLS_PIX */
-
-      if (invalid) for (x=0; x<80; x++)
+      for (y = 0; y < PRO_VID_SCRHEIGHT/PRO_FONT_SCANLINES; y++)
       {
-	 uchar fontcell[PRO_FONT_SCANLINES*2 + 1];
-	 register unsigned short tmp;
-	 int ofs;
-
-	 need_update = 1;
-
-	 /* [00000000 00001111] [11111111 22222222] [22223333 33333333] */
-	 /* [11110000 00000000] [22222222 11111111] [33333333 33332222] */
-#define OFS 2
-	 fontcell[PRO_FONT_SCANLINES*2] = '\0';
-	 switch (x % 4)
-	 {
-	    case 0:
-	    {
-	       for (i=0; i<PRO_FONT_SCANLINES; i++)
-	       {
-		  ofs = vlist[i] + OFS + (x/4)*3;
-		  tmp = PRO_VRAM[0][ofs];
-		  fontcell[i*2]   = '0' + ((tmp) & 0x3F);
-		  fontcell[i*2+1] = '0' + ((tmp >> 6) & 0x3F);
-	       }
-	       break;
-	    }
-	    case 1:
-	    {
-	       for (i=0; i<PRO_FONT_SCANLINES; i++)
-	       {
-		  ofs = vlist[i] + OFS + (x/4)*3;
-		  tmp = PRO_VRAM[0][ofs+1];
-		  fontcell[i*2+1] = '0' + ((tmp >> 2) & 0x3F);
-		  tmp <<= 4;
-		  tmp |= (PRO_VRAM[0][ofs]>>12);
-		  fontcell[i*2]   = '0' + ((tmp) & 0x3F);
-	       }
-	       break;
-	    }
-	    case 2:
-	    {
-	       for (i=0; i<PRO_FONT_SCANLINES; i++)
-	       {
-		  ofs = vlist[i] + OFS + (x/4)*3;
-		  tmp = PRO_VRAM[0][ofs+1];
-		  fontcell[i*2]   = '0' + ((tmp >> 8) & 0x3F);
-		  tmp >>= 14;
-		  tmp |= (PRO_VRAM[0][ofs+2]<<2);
-		  fontcell[i*2+1] = '0' + ((tmp) & 0x3F);
-	       }
-	       break;
-	    }
-	    case 3:
-	    {
-	       for (i=0; i<PRO_FONT_SCANLINES; i++)
-	       {
-		  ofs = vlist[i] + OFS + (x/4)*3;
-		  tmp = PRO_VRAM[0][ofs+2];
-		  fontcell[i*2]   = '0' + ((tmp >> 4) & 0x3F);
-		  fontcell[i*2+1] = '0' + ((tmp >> 10) & 0x3F);
-	       }
-	       break;
-	    }
-	 }
-	 {
-	    int hashed = hash(fontcell);
-	    int bold = 0, reverse = 0;
-
-	    if (hashed > 511) { hashed -= 512; reverse=1; }
-	    if (hashed > 255) { hashed -= 256; bold=1; }
-	    switch (hashed)
-	    {
-	       case 0: hashed = ' '; break;
-	       case 30: hashed = ACS_BLOCK; break;
-	       case 128: hashed = ACS_DIAMOND; break;
-	       case 129: hashed = ACS_CKBOARD; break;
-	       case 134: hashed = ACS_DEGREE; break;
-	       case 135: hashed = ACS_PLMINUS; break;
-	       case 138: hashed = ACS_LRCORNER; break;
-	       case 139: hashed = ACS_URCORNER; break;
-	       case 140: hashed = ACS_ULCORNER; break;
-	       case 141: hashed = ACS_LLCORNER; break;
-	       case 142: hashed = ACS_PLUS; break;
-	       case 143: hashed = ACS_S1; break;
-#ifdef ACS_S3
-	       case 144: hashed = ACS_S3; break;
-#endif
-	       case 145: hashed = ACS_HLINE; break;
-#ifdef ACS_S7
-	       case 146: hashed = ACS_S7; break;
-#endif
-	       case 147: hashed = ACS_S9; break;
-	       case 148: hashed = ACS_LTEE; break;
-	       case 149: hashed = ACS_RTEE; break;
-	       case 150: hashed = ACS_BTEE; break;
-	       case 151: hashed = ACS_TTEE; break;
-	       case 152: hashed = ACS_VLINE; break;
-#ifdef ACS_LEQUAL
-	       case 153: hashed = ACS_LEQUAL; break;
-#endif
-#ifdef ACS_GEQUAL
-	       case 154: hashed = ACS_GEQUAL; break;
-#endif
-#ifdef ACS_PI
-	       case 155: hashed = ACS_PI; break;
-#endif
-#ifdef ACS_NEQUAL
-	       case 156: hashed = ACS_NEQUAL; break;
-#endif
-#ifdef ACS_STERLING
-	       case 157: hashed = ACS_STERLING; break;
-#endif
-	       case 158: hashed = ACS_BULLET; break;
-	       default: if (hashed < ' ' || hashed > '~') hashed = '#'; break;
-	    }
-	    mvwaddch(main_window, y, x, hashed|(bold?A_BOLD:0)|(reverse?A_REVERSE:0));
-	 }
+         int rowbase = (base + y*10*(PRO_VID_SCRWIDTH/16))
+                       & PRO_VID_VADDR_MASK;
+         for (i = 0; i < 10; i++)
+         {
+            if (!pro_vid_mvalid[cmem(vindex)])
+            {
+               pro_vid_mvalid[cmem(vindex)] = 1;
+               need_update = 1;
+            }
+            vindex = (vindex + (PRO_VID_SCRWIDTH/16))
+                     & PRO_VID_VADDR_MASK;
+         }
+         for (x = 0; x < 80; x++)
+         {
+            uchar fontcell[PRO_FONT_SCANLINES*2 + 1];
+            int bold, reverse, ch;
+            extract_cell(rowbase, x, aligns[best][0], aligns[best][1],
+                         fontcell);
+            ch = decode_cell(fontcell, &bold, &reverse);
+            mvwaddch(main_window, y, x,
+                     ch|(bold?A_BOLD:0)|(reverse?A_REVERSE:0));
+         }
       }
+      need_update = 1;
    }
 #endif
 
