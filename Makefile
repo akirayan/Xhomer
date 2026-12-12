@@ -72,8 +72,11 @@ CC=gcc -Wall
 # -Wchar-subscripts -W -Wshadow -Wconversion
 # -Wtraditional -Wstrict-prototypes
 
-# This prevents "undesirable excess precision" on some machines, says gcc
+# This prevents "undesirable excess precision" on some machines, says gcc.
+# clang does not support it (and does not need it), so skip on Darwin.
+ifneq ($(shell uname -s),Darwin)
 CC += -ffloat-store
+endif
 
 # The 1st choice runs about 15% slower than the 2nd (-O3 -fomit-frame-pointer).
 # but it (re)compiles faster and unlike the second choice, it is debuggable.
