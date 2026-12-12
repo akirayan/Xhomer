@@ -329,8 +329,8 @@ struct stat	statbuf;
 int		i, j;
 char		fname[MENU_MAXFILELEN+1];
 char		sname[MENU_MAXFILELEN+1];
-char		strtemp[MENU_MAXFILELEN+1];
-char		*dir = NULL;
+char		strtemp[MENU_MAXFILELEN+1] = "";
+char		*dir = "./";
 
 
 	pro_menu_active = MENU_FILE;
