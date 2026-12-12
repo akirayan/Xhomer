@@ -24,7 +24,6 @@
 #ifdef HAS_SDL
 
 #include <SDL.h>
-#include <SDL_syswm.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,7 +38,6 @@
 
 #include "term_gfx.h"
 
-#define USE_OPENGL
 
 #define	PRO_KEYBOARD_FIFO_DEPTH	1024
 
@@ -57,13 +55,13 @@ LOCAL SDL_Color	ProSDLColor_map[8];
 LOCAL SDL_Color	ProSDLColor_nonmap[8];
 LOCAL int	ProSDLDepth;	/* color depth */
 
+LOCAL SDL_Window	*ProSDLWindow;
 LOCAL SDL_Surface	*ProSDLScreen;
-LOCAL SDL_SysWMinfo	ProSDLWindow;	/* window structure */
 
 LOCAL SDL_Surface	*pro_sdl_image;
 LOCAL SDL_Surface	*pro_sdl_overlay_data;	/* overlay frame buffer */
 
-LOCAL int	pro_sdl_keyboard_keys[SDLK_LAST];	/* keystate */
+LOCAL int	pro_sdl_keyboard_keys[SDL_NUM_SCANCODES];	/* keystate */
 
 LOCAL int	pro_screen_blank = 0;	/* indicates whether screen is blanked */
 
@@ -274,7 +272,7 @@ void pro_sdl_overlay_init (int psize, int cmode, int bpixel, int wpixel)
     bmask = 0x00ff0000;
     amask = 0xff000000;
 #endif
-	  pro_sdl_overlay_data = SDL_CreateRGBSurface( (SDL_SWSURFACE | SDL_SRCALPHA), PRO_VID_SCRWIDTH, PRO_VID_SCRHEIGHT, ProSDLDepth, rmask, gmask, bmask, amask);
+	  pro_sdl_overlay_data = SDL_CreateRGBSurface(0, PRO_VID_SCRWIDTH, PRO_VID_SCRHEIGHT, ProSDLDepth, rmask, gmask, bmask, amask);
 
 	  sdl_blackpixel = SDL_MapRGBA(pro_sdl_overlay_data->format, 0, 0, 0, (255-PRO_OVERLAY_A));
 	  sdl_whitepixel = SDL_MapRGBA(pro_sdl_overlay_data->format, 255, 255, 255, 255);
@@ -309,7 +307,7 @@ void pro_sdl_screen_title (char *title)
 
 
 /* Keycode lookup routine (key press) */
-LOCAL int pro_keyboard_lookup_down (SDLKey sym)
+LOCAL int pro_keyboard_lookup_down (SDL_Keycode sym)
 {
 	switch (sym)
 	{
@@ -326,9 +324,9 @@ LOCAL int pro_keyboard_lookup_down (SDLKey sym)
 	  case SDLK_F10:			return PRO_LK201_ESC;
 	  case SDLK_F11:			return PRO_LK201_BS;
 	  case SDLK_F12:			return PRO_LK201_LF;
-	  case SDLK_NUMLOCK:
-	  case SDLK_SYSREQ:			return PRO_LK201_ADDOP;
-	  case SDLK_LMETA:			return PRO_LK201_HELP;
+	  case SDLK_NUMLOCKCLEAR:
+	  case SDLK_PRINTSCREEN:			return PRO_LK201_ADDOP;
+	  case SDLK_LGUI:			return PRO_LK201_HELP;
 	  case SDLK_PAUSE:			return PRO_LK201_DO;
 
 //	  case SDLK_a:				return PRO_LK201_A;
@@ -414,7 +412,7 @@ LOCAL int pro_keyboard_lookup_down (SDLKey sym)
 
 
 /* Keycode lookup routine (key release) */
-LOCAL int pro_keyboard_lookup_up (SDLKey sym)
+LOCAL int pro_keyboard_lookup_up (SDL_Keycode sym)
 {
 	switch (sym)
 	{
@@ -478,10 +476,10 @@ int	key;
 void pro_sdl_screen_save_keys ()
 {
 int	i;
-unsigned char *keys = SDL_GetKeyState(NULL);
+const Uint8 *keys = SDL_GetKeyboardState(NULL);
 
 
-	for(i=0; i<SDLK_LAST; i++)
+	for(i=0; i<SDL_NUM_SCANCODES; i++)
 		pro_sdl_keyboard_keys[i] = keys[i];
 }
 
@@ -491,10 +489,10 @@ unsigned char *keys = SDL_GetKeyState(NULL);
 void pro_sdl_screen_update_keys ()
 {
 int	i, key, oldkey, curkey;
-unsigned char *keys = SDL_GetKeyState(NULL);
+const Uint8 *keys = SDL_GetKeyboardState(NULL);
 
 
-	for(i=0; i<SDLK_LAST; i++)
+	for(i=0; i<SDL_NUM_SCANCODES; i++)
 	{
 	  oldkey = pro_sdl_keyboard_keys[i];
 	  curkey = keys[i];
@@ -502,9 +500,9 @@ unsigned char *keys = SDL_GetKeyState(NULL);
 	  if (oldkey != curkey)
 	  {
 	    if (curkey == 0)
-	      key = pro_keyboard_lookup_up(key);
+	      key = pro_keyboard_lookup_up(SDL_GetKeyFromScancode(i));
 	    else
-	      key = pro_keyboard_lookup_down(key);
+	      key = pro_keyboard_lookup_down(SDL_GetKeyFromScancode(i));
 
 	    if ((key == PRO_LK201_SHIFT) || (key == PRO_LK201_CTRL)
 	        || (key == PRO_LK201_ALLUPS))
@@ -517,15 +515,8 @@ unsigned char *keys = SDL_GetKeyState(NULL);
 /* Initialize the display */
 int pro_sdl_screen_init ()
 {
-char	window_pos_env[256];
-
-
 	if (pro_screen_open == 0)
 	{
-	  // Set window coordinates
-	  sprintf(window_pos_env, "SDL_VIDEO_WINDOW_POS=%d,%d", pro_window_x, pro_window_y);
-	  SDL_putenv(window_pos_env);
-
 	  if (SDL_Init(SDL_INIT_VIDEO) < 0) {
 		  fprintf(stderr, "Could not initialize SDL: %s\r\n", SDL_GetError());
 		  return PRO_FAIL;
@@ -535,49 +526,38 @@ char	window_pos_env[256];
 	  pro_screen_winheight = pro_screen_window_scale*pro_screen_bufheight;
 	  pro_screen_updateheight = PRO_VID_SCRHEIGHT;
 
-#ifdef USE_OPENGL
-	  SDL_GL_SetAttribute( SDL_GL_DOUBLEBUFFER, 1 );
-	  ProSDLScreen = SDL_SetVideoMode(PRO_VID_SCRWIDTH, pro_screen_winheight, 0, SDL_SWSURFACE | SDL_OPENGLBLIT);
-#else
-	  ProSDLScreen = SDL_SetVideoMode(PRO_VID_SCRWIDTH, pro_screen_winheight, 0, SDL_SWSURFACE);
-#endif
+	  ProSDLWindow = SDL_CreateWindow("Pro 350",
+	      pro_window_x, pro_window_y,
+	      PRO_VID_SCRWIDTH, pro_screen_winheight, 0);
+	  if (ProSDLWindow == NULL) {
+		  fprintf(stderr, "Could not create SDL window: %s\r\n", SDL_GetError());
+		  return PRO_FAIL;
+	  }
+	  ProSDLScreen = SDL_GetWindowSurface(ProSDLWindow);
+	  ProSDLDepth = 32;
 
-	  ProSDLDepth = ProSDLScreen->format->BitsPerPixel;
-
-	  SDL_VERSION(&ProSDLWindow.version);
-	  SDL_GetWMInfo(&ProSDLWindow);
-
-	  // Determine whether window has input focus
-	  if (SDL_GetAppState() & SDL_APPMOUSEFOCUS)
+	  if (SDL_GetWindowFlags(ProSDLWindow) & SDL_WINDOW_MOUSE_FOCUS)
 	    pro_mouse_in = 1;
 	  else
 	    pro_mouse_in = 0;
 
 	  pro_screen_title("Pro 350");
 
-	  // Create image buffer for screen updates
-	  pro_sdl_image = SDL_CreateRGBSurface( SDL_SWSURFACE, PRO_VID_SCRWIDTH, PRO_VID_SCRHEIGHT, ProSDLDepth, 0, 0, 0, 0);
+	  /* Create image buffer for screen updates */
+	  pro_sdl_image = SDL_CreateRGBSurface(0, PRO_VID_SCRWIDTH, PRO_VID_SCRHEIGHT, ProSDLDepth, 0, 0, 0, 0);
 
-/*
-#ifdef USE_OPENGL
-	  SDL_UpdateRect(ProSDLScreen, 0, 0, 0, 0);
-	  SDL_GL_SwapBuffers();
-#else
-	  SDL_Flip(ProSDLScreen);
-#endif
-*/
-	  // Make emulator state consistent with keyboard state
+	  /* Make emulator state consistent with keyboard state */
 	  pro_sdl_screen_update_keys();
 
-	  // Initialize the overlay frame buffer
+	  /* Initialize the overlay frame buffer */
 	  pro_sdl_overlay_init(0, 0, 0, 0);
 
 	  pro_screen_open = 1;
 
-	  // Clear image buffer
+	  /* Clear image buffer */
 	  SDL_FillRect(pro_sdl_image, NULL, SDL_MapRGB(pro_sdl_image->format, 0, 0, 0));
 
-	  // Invalidate display cache
+	  /* Invalidate display cache */
 	  pro_clear_mvalid();
 	}
 
@@ -596,7 +576,8 @@ void pro_sdl_screen_close ()
 
 		SDL_FreeSurface (pro_sdl_image);
 
-		SDL_FreeSurface (ProSDLScreen);
+		SDL_DestroyWindow (ProSDLWindow);
+		SDL_Quit();
 
 		/* Close the overlay frame buffer */
 		pro_sdl_overlay_close();
@@ -686,8 +667,16 @@ int		key;
 	/* If multiple events are buffered up, flush them all out */
 	while(SDL_PollEvent(&sdl_event)) {
 		switch(sdl_event.type) {
-			case SDL_VIDEOEXPOSE:
-				sdl_expose = 1;
+			case SDL_WINDOWEVENT:
+				if (sdl_event.window.event == SDL_WINDOWEVENT_EXPOSED)
+					sdl_expose = 1;
+				else if (sdl_event.window.event == SDL_WINDOWEVENT_ENTER) {
+					pro_mouse_in = 1;
+					pro_sdl_screen_update_keys();
+				} else if (sdl_event.window.event == SDL_WINDOWEVENT_LEAVE) {
+					pro_sdl_screen_save_keys();
+					pro_mouse_in = 0;
+				}
 				break;
 			case SDL_KEYDOWN:
 				key = sdl_event.key.keysym.sym;
@@ -731,15 +720,6 @@ int		key;
 					  break;
 				}
 				break;
-			case SDL_ACTIVEEVENT:
-				if (sdl_event.active.gain) {
-			        pro_mouse_in = 1;
-			        pro_sdl_screen_update_keys();
-				} else {
-			        pro_sdl_screen_save_keys();
-			        pro_mouse_in = 0;
-				}
-				break;
 			case SDL_QUIT:
 				pro_exit();
 				break;
@@ -777,6 +757,7 @@ int flip_needed = 0;
 
 	offset = 0;
 	reps = 1;
+	(void)offset; (void)reps;
 	vindex = vmem(0);
 
 	/* Check whether screen has been blanked */
@@ -839,7 +820,7 @@ int flip_needed = 0;
 	              cindex = (vdata2 & 04) | (vdata1 & 02) | (vdata0 & 01);
 	              sdl_color = SDL_MapRGB(pro_sdl_image->format, pro_sdl_lut[cindex].r, pro_sdl_lut[cindex].g, pro_sdl_lut[cindex].b);
 
-	              Uint8 *p = (Uint8 *)pro_sdl_image->pixels + y * pro_sdl_image->pitch + vpix * sdl_bpp;
+	              Uint8 *p = (Uint8 *)pro_sdl_image->pixels + y * pro_sdl_image->pitch + (x + vpix) * sdl_bpp;
 	              switch(sdl_bpp) {
 	                case 1:
 	              	  *p = sdl_color;
@@ -886,7 +867,7 @@ int flip_needed = 0;
 	              cindex = (vdata2 & 04) | (vdata1 & 02) | (vdata0 & 01);
 	              sdl_color = SDL_MapRGB(pro_sdl_image->format, pro_sdl_lut[cindex].r, pro_sdl_lut[cindex].g, pro_sdl_lut[cindex].b);
   
-	              Uint8 *p = (Uint8 *)pro_sdl_image->pixels + y * pro_sdl_image->pitch + vpix * sdl_bpp;
+	              Uint8 *p = (Uint8 *)pro_sdl_image->pixels + y * pro_sdl_image->pitch + (x + vpix) * sdl_bpp;
 	              switch(sdl_bpp) {
 	                case 1:
 	              	  *p = sdl_color;
@@ -943,14 +924,8 @@ int flip_needed = 0;
 	    }
 	  }
 
-	  if (flip_needed == 1) {
-#ifdef USE_OPENGL
-		  SDL_UpdateRect(ProSDLScreen, 0, 0, 0, 0);
-		  SDL_GL_SwapBuffers();
-#else
-		  SDL_Flip(ProSDLScreen);
-#endif
-	  }
+	  if (flip_needed == 1)
+		  SDL_UpdateWindowSurface(ProSDLWindow);
 	}
 
 	/* Check if title needs to be updated */
@@ -958,7 +933,7 @@ int flip_needed = 0;
 	if (title_needs_update)
 	{
 	  title_needs_update = 0;
-	  SDL_WM_SetCaption(current_title, current_title);
+	  SDL_SetWindowTitle(ProSDLWindow, current_title);
 	}
 }
 
