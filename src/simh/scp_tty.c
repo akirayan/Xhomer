@@ -246,7 +246,7 @@ t_stat sim_putchar (int32 out)
 char c;
 
 c = out;
-write (1, &c, 1);
+if (write (1, &c, 1) < 0) return SCPE_IOERR;
 return SCPE_OK;
 }
 #endif
@@ -326,7 +326,7 @@ t_stat sim_putchar (int32 out)
 char c;
 
 c = out;
-write (1, &c, 1);
+if (write (1, &c, 1) < 0) return SCPE_IOERR;
 return SCPE_OK;
 }
 #endif

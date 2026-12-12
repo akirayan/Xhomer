@@ -277,7 +277,7 @@ void pro_2661kb_wr (int data, int pa, int access)
 
 	    /* Clear transmitter ready if auto-echo or remote loopback modes */
 
-	    if (((pro_2661kb_cmd & PRO_2661_OM0) == 1)
+	    if (((pro_2661kb_cmd & PRO_2661_OM0) != 0)
 	       || ((pro_2661kb_cmd & PRO_2661_TXEN) == 0))
 	      pro_2661kb_stat = pro_2661kb_stat & ~PRO_2661_TR;
 	    else

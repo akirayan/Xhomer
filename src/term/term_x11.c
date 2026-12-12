@@ -57,6 +57,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <X11/XKBlib.h>
 #ifdef SHM
 #include <X11/extensions/XShm.h>
 #include <sys/ipc.h>
@@ -672,7 +673,7 @@ char	keys[32];
 
 	  if (oldkey != curkey) 
 	  {
-	    key = XKeycodeToKeysym(ProDisplay, i, 0);
+	    key = XkbKeycodeToKeysym(ProDisplay, i, 0, 0);
 
 	    if (curkey == 0)
 	      key = pro_keyboard_lookup_up(key);
@@ -1864,6 +1865,7 @@ unsigned char	*image_data;
 	{
 	  offset = 0;
 	  reps = 1;
+	  (void)offset; (void)reps;
 	  vindex = vmem(0);
 	}
 

@@ -186,7 +186,8 @@ char		*strtmp;
 	printf("(Press ctrl-F1, while the emulator window has focus, to access the control menu)\n");
 	printf("\n");
 
-	seteuid(getuid());
+	if (seteuid(getuid()) != 0)
+	  perror("seteuid");
 
 	pro_csr = PRO_CSR_INIT;
 
@@ -348,7 +349,7 @@ char		*strtmp;
 	  if (getcwd(str1, 1000) == NULL)
 	    sprintf(str1, ".");
 
-	  sprintf(filename, "%s/%s", str1, "xhomer.cfg");
+	  snprintf(filename, sizeof(filename), "%.1000s/%s", str1, "xhomer.cfg");
 	  fptr = fopen(filename,"r");
 
 	  if (fptr != NULL)

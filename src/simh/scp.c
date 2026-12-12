@@ -555,7 +555,7 @@ if (uptr -> flags & UNIT_ATT) {				/* already attached? */
 	if (reason != SCPE_OK) return reason;  }
 uptr -> filename = calloc (CBUFSIZE, sizeof (char));
 if (uptr -> filename == NULL) return SCPE_MEM;
-strncpy (uptr -> filename, cptr, CBUFSIZE);
+strncpy (uptr -> filename, cptr, CBUFSIZE - 1);
 uptr -> fileref = fopen (cptr, "rb+");
 if (uptr -> fileref == NULL) {
 	uptr -> fileref = fopen (cptr, "wb+");
@@ -1720,7 +1720,7 @@ return sim_time;
    using an intermediate buffer.
 */
 
-size_t fxread (void *bptr, size_t size, size_t count, FILE *fptr)
+__attribute__((noinline)) size_t fxread (void *bptr, size_t size, size_t count, FILE *fptr)
 {
 size_t c, j, nelem, nbuf, lcnt, total;
 int32 i, k;
@@ -1740,7 +1740,12 @@ for (i = nbuf; i > 0; i--) {
 	if (c == 0) return total;
 	total = total + c;
 	for (j = 0, sptr = sim_flip, dptr = bptr; j < c; j++) {
-		for (k = size - 1; k >= 0; k--) *(dptr + k) = *sptr++;
+		unsigned char tmp;
+		memcpy (dptr, sptr, size);
+		for (k = 0; k < (int32)(size / 2); k++) {
+			tmp = dptr[k]; dptr[k] = dptr[size - 1 - k];
+			dptr[size - 1 - k] = tmp;  }
+		sptr = sptr + size;
 		dptr = dptr + size;  }  }
 return total;
 }
