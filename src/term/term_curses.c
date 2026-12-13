@@ -284,7 +284,9 @@ LOCAL int keyboard_get ()
       case KEY_F(10):			return PRO_LK201_ESC;
       case KEY_F(11):			return PRO_LK201_BS;
       case KEY_F(12):			return PRO_LK201_LF;
-      /* %%% ADDOP, HELP, and DO! */
+      case KEY_F(13):			return PRO_LK201_DO;
+      case KEY_F(14):			return PRO_LK201_HELP;
+      case KEY_F(15):			return PRO_LK201_ADDOP;
       case KEY_DL:	case KEY_SDL:
       case KEY_IL:
       case KEY_DC:	case KEY_SDC:
