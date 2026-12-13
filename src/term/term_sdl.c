@@ -329,8 +329,7 @@ LOCAL int pro_keyboard_lookup_down (SDL_Keycode sym)
 	  case SDLK_LGUI:			return PRO_LK201_HELP;
 	  case SDLK_PAUSE:			return PRO_LK201_DO;
 
-//	  case SDLK_a:				return PRO_LK201_A;
-	  case SDLK_a:				return PRO_LK201_ADDOP;
+	  case SDLK_a:				return PRO_LK201_A;
 	  case SDLK_b:				return PRO_LK201_B;
 	  case SDLK_c:				return PRO_LK201_C;
 	  case SDLK_d:				return PRO_LK201_D;
