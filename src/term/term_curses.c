@@ -383,9 +383,10 @@ int pro_curses_screen_init ()
    const char* term;
    static char termvar[256];
 
-   if (!(term=getenv("COLORTERM")) || !*term)
-      if (!(term=getenv("TERM")) || !*term)
-	 term = "vt100";
+   /* TERM names the terminfo entry; COLORTERM (e.g. "truecolor")
+    * is not a terminal type and must not be used as one. */
+   if (!(term=getenv("TERM")) || !*term)
+      term = "vt100";
 
    sprintf(termvar, "TERM=%.240s", term);
    putenv(termvar);
