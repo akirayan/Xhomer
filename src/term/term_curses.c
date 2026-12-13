@@ -643,7 +643,20 @@ LOCAL int decode_cell (uchar *fontcell, int *bold, int *reverse)
       case 158: return ACS_BULLET;
       default:
          if (hashed >= ' ' && hashed <= '~') return hashed;
-         return '#';
+         /* Not text: graphics.  Show pixel density instead of '#'
+          * so bitmap demos stay recognisable in a text terminal. */
+         {
+            int k, bits = 0;
+            for (k = 0; k < 20; k++)
+            {
+               int v = fontcell[k] - '0';
+               while (v) { bits += v & 1; v >>= 1; }
+            }
+            if (bits == 0) return ' ';
+            if (bits < 8) return '.';
+            if (bits < 24) return ACS_CKBOARD;
+            return ACS_BLOCK;
+         }
    }
 }
 
@@ -739,7 +752,7 @@ void pro_curses_screen_update ()
                   if (fontcell[k] != '0') any = 1;
                if (!any) continue;
                ch = decode_cell(fontcell, &bold, &reverse);
-               if (ch != '#') score++;
+               if (ch >= ' ' && ch <= '~') score++;
             }
          if (score > bestscore) { bestscore = score; best = a; }
       }
