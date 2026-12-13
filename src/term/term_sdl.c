@@ -325,9 +325,14 @@ LOCAL int pro_keyboard_lookup_down (SDL_Keycode sym)
 	  case SDLK_F11:			return PRO_LK201_BS;
 	  case SDLK_F12:			return PRO_LK201_LF;
 	  case SDLK_NUMLOCKCLEAR:
+	  case SDLK_F15:
 	  case SDLK_PRINTSCREEN:			return PRO_LK201_ADDOP;
-	  case SDLK_LGUI:			return PRO_LK201_HELP;
-	  case SDLK_PAUSE:			return PRO_LK201_DO;
+	  case SDLK_LGUI:
+	  case SDLK_RGUI:
+	  case SDLK_F14:			return PRO_LK201_HELP;
+	  case SDLK_PAUSE:
+	  case SDLK_KP_ENTER:
+	  case SDLK_F13:			return PRO_LK201_DO;
 
 	  case SDLK_a:				return PRO_LK201_A;
 	  case SDLK_b:				return PRO_LK201_B;
@@ -367,6 +372,20 @@ LOCAL int pro_keyboard_lookup_down (SDL_Keycode sym)
 	  case SDLK_8:				return PRO_LK201_8;
 	  case SDLK_9:				return PRO_LK201_9;
 
+	  case SDLK_KP_0:			return PRO_LK201_0;
+	  case SDLK_KP_1:			return PRO_LK201_1;
+	  case SDLK_KP_2:			return PRO_LK201_2;
+	  case SDLK_KP_3:			return PRO_LK201_3;
+	  case SDLK_KP_4:			return PRO_LK201_4;
+	  case SDLK_KP_5:			return PRO_LK201_5;
+	  case SDLK_KP_6:			return PRO_LK201_6;
+	  case SDLK_KP_7:			return PRO_LK201_7;
+	  case SDLK_KP_8:			return PRO_LK201_8;
+	  case SDLK_KP_9:			return PRO_LK201_9;
+	  case SDLK_KP_PERIOD:			return PRO_LK201_PERIOD;
+	  case SDLK_KP_MINUS:			return PRO_LK201_MINUS;
+	  case SDLK_KP_DIVIDE:			return PRO_LK201_SLASH;
+
 	  case SDLK_MINUS:			return PRO_LK201_MINUS;
 	  case SDLK_EQUALS:			return PRO_LK201_EQUAL;
 	  case SDLK_LEFTBRACKET:	return PRO_LK201_LEFTB;
@@ -403,7 +422,8 @@ LOCAL int pro_keyboard_lookup_down (SDL_Keycode sym)
 	  case SDLK_RSHIFT:			return PRO_LK201_SHIFT;
 	  case SDLK_LCTRL:			return PRO_LK201_CTRL;
 	  case SDLK_RCTRL:			return PRO_LK201_CTRL;
-	  case SDLK_LALT:			return PRO_LK201_COMPOSE;
+	  case SDLK_LALT:
+	  case SDLK_RALT:			return PRO_LK201_COMPOSE;
 
 	  default:					return PRO_NOCHAR;
 	}
