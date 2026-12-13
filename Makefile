@@ -128,7 +128,12 @@ ifeq ($(USE_CURSES),Y)
   ifeq ($(shell uname -s),Darwin)
     CCLINK += -lncurses
   else
-    CCLINK += -lncursesw -ltinfo
+    CCLINK += -lncursesw
+    # libtinfo is separate on glibc systems, part of ncurses on
+    # musl (Alpine/iSH); link it only when present.
+    ifeq ($(shell echo 'int main(void){return 0;}' | $(CC) -x c - -ltinfo -o /dev/null 2>/dev/null && echo yes),yes)
+      CCLINK += -ltinfo
+    endif
   endif
 endif
 ifeq ($(USE_SDL),Y)
